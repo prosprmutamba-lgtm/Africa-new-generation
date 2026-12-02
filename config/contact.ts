@@ -43,6 +43,7 @@ export const socialLinks = {
   facebook: "https://www.facebook.com/",
   instagram: "https://www.instagram.com/fineart633/?hl=en",
   youtube: "https://www.youtube.com/@Ghostdesignlab",
+  tiktok: "",
 } as const;
 
 export type ContactConfig = typeof contactConfig;

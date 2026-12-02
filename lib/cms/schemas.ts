@@ -78,6 +78,7 @@ export const socialSchema = z.object({
   facebook: httpsUrl,
   instagram: httpsUrl,
   youtube: httpsUrl,
+  tiktok: httpsUrl.default(""),
 });
 
 export const footerSchema = z.object({

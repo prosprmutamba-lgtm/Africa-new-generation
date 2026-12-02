@@ -1,4 +1,4 @@
-import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Youtube } from "lucide-react";
+import { Facebook, Instagram, Linkedin, Mail, MapPin, Music2, Phone, Youtube } from "lucide-react";
 import type { Site } from "@/lib/site/views";
 import { visiblePrograms } from "@/lib/site/views";
 import { Container } from "./ui";
@@ -16,6 +16,7 @@ export function Footer({ site }: { site: Site }) {
     { name: "Instagram", href: settings.social.instagram, Icon: Instagram },
     { name: "LinkedIn", href: settings.social.linkedin, Icon: Linkedin },
     { name: "YouTube", href: settings.social.youtube, Icon: Youtube },
+    { name: "TikTok", href: settings.social.tiktok, Icon: Music2 },
   ].filter((s) => s.href);
   const programs = visiblePrograms(site).slice(0, f.maxProgramsShown);
   const quick = [...site.menu.filter((m) => !m.highlight), ...site.menu.filter((m) => m.highlight), ...site.footerPages];

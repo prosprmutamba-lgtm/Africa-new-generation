@@ -459,6 +459,7 @@ export function ContactBody({ site }: { site: Site }) {
     { name: "Instagram", href: settings.social.instagram },
     { name: "LinkedIn", href: settings.social.linkedin },
     { name: "YouTube", href: settings.social.youtube },
+    { name: "TikTok", href: settings.social.tiktok },
   ].filter((s) => s.href);
   const maps = `https://www.google.com/maps?q=${c.coordinates.lat},${c.coordinates.lng}`;
   const row = (icon: ReactNode, label: string, value: ReactNode) => (

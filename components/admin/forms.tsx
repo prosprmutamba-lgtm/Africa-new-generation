@@ -41,6 +41,7 @@ export function ContactForms({ data }: { data: SettingsData }) {
     { name: "facebook", label: "Facebook", placeholder: "https://www.facebook.com/…" },
     { name: "instagram", label: "Instagram", placeholder: "https://www.instagram.com/…" },
     { name: "youtube", label: "YouTube", placeholder: "https://www.youtube.com/@…" },
+    { name: "tiktok", label: "TikTok", placeholder: "https://www.tiktok.com/@…" },
   ];
   const footer: FieldDef[] = [
     { name: "showContactColumn", label: "Show the contact column", type: "toggle" },
