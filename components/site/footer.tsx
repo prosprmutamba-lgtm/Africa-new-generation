@@ -1,10 +1,18 @@
-import { Facebook, Instagram, Linkedin, Mail, MapPin, Music2, Phone, Youtube } from "lucide-react";
+import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Youtube } from "lucide-react";
 import type { Site } from "@/lib/site/views";
 import { visiblePrograms } from "@/lib/site/views";
 import { Container } from "./ui";
 import { Logo } from "./logo";
 import { SmartLink } from "./smart-link";
 import { NewsletterForm } from "./newsletter-form";
+
+function TikTokIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+      <path d="M12.525.02c1.31-.02 2.61-.01 3.92-.02.08 1.53.63 3.01 1.73 4.08 1.1 1.12 2.63 1.62 4.12 1.79v4.05c-1.39-.05-2.79-.33-4.08-.94-.56-.24-1.07-.55-1.58-.86-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.33 3.95-1.27 1.92-3.47 3.17-5.78 3.21-1.42.08-2.84-.31-4.04-1.07-1.99-1.27-3.39-3.44-3.39-5.86-.15-1.93.52-3.91 1.89-5.29 1.54-1.63 3.87-2.41 6.09-2.12.02 1.49-.04 2.97-.04 4.46-1-.32-2.17-.23-3.01.38-.61.4-1.07 1.04-1.2 1.76-.11.53-.08 1.08.12 1.59.46 1.29 1.94 2.12 3.29 1.85.9-.17 1.69-.76 1.95-1.57.27-.48.4-1.03.43-1.58.02-5.39-.01-10.79.03-16.18z" />
+    </svg>
+  );
+}
 
 /** Footer: which blocks appear, the links, contact details and social accounts all come from the admin. */
 export function Footer({ site }: { site: Site }) {
@@ -16,7 +24,7 @@ export function Footer({ site }: { site: Site }) {
     { name: "Instagram", href: settings.social.instagram, Icon: Instagram },
     { name: "LinkedIn", href: settings.social.linkedin, Icon: Linkedin },
     { name: "YouTube", href: settings.social.youtube, Icon: Youtube },
-    { name: "TikTok", href: settings.social.tiktok, Icon: Music2 },
+    { name: "TikTok", href: settings.social.tiktok, Icon: TikTokIcon },
   ].filter((s) => s.href);
   const programs = visiblePrograms(site).slice(0, f.maxProgramsShown);
   const quick = [...site.menu.filter((m) => !m.highlight), ...site.menu.filter((m) => m.highlight), ...site.footerPages];
