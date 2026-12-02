@@ -40,6 +40,32 @@ export async function signSession(payload: SessionPayload, secret: string): Prom
   return `${body}.${toB64Url(new Uint8Array(sig))}`;
 }
 
+/** Short-lived signed proof used between password verification and TOTP verification. */
+export async function signLoginChallenge(payload: SessionPayload, secret: string): Promise<string> {
+  const body = toB64Url(enc.encode(JSON.stringify(payload)));
+  const sig = await crypto.subtle.sign("HMAC", await hmacKey(secret), enc.encode(`mfa.${body}`));
+  return `mfa.${body}.${toB64Url(new Uint8Array(sig))}`;
+}
+
+export async function verifyLoginChallenge(token: string | undefined, secret: string): Promise<SessionPayload | null> {
+  if (!token || token.length > 2000) return null;
+  const [prefix, body, sig, extra] = token.split(".");
+  if (prefix !== "mfa" || !body || !sig || extra !== undefined) return null;
+  const sigBytes = fromB64Url(sig);
+  if (!sigBytes) return null;
+  const valid = await crypto.subtle.verify("HMAC", await hmacKey(secret), sigBytes as BufferSource, enc.encode(`mfa.${body}`));
+  if (!valid) return null;
+  const raw = fromB64Url(body);
+  if (!raw) return null;
+  try {
+    const p = JSON.parse(new TextDecoder().decode(raw)) as Partial<SessionPayload>;
+    if (typeof p.uid !== "string" || typeof p.sv !== "number" || typeof p.exp !== "number" || p.exp * 1000 < Date.now()) return null;
+    return { uid: p.uid, sv: p.sv, exp: p.exp };
+  } catch {
+    return null;
+  }
+}
+
 export async function verifySession(token: string | undefined, secret: string): Promise<SessionPayload | null> {
   if (!token || token.length > 2000) return null;
   const [body, sig, extra] = token.split(".");

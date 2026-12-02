@@ -10,7 +10,7 @@ export default async function AccountPage() {
   return (
     <>
       <PageHeader title="My account" />
-      <AccountForm name={me.name} email={me.email} role={me.role} />
+      <AccountForm name={me.name} email={me.email} role={me.role} totpEnabled={me.totpEnabled} />
     </>
   );
 }

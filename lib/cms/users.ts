@@ -15,9 +15,14 @@ export interface UserRecord {
   disabled: boolean;
   createdAt: string;
   lastLoginAt: string | null;
+  totpEnabled?: boolean;
+  totpSecretEncrypted?: string | null;
+  totpPendingSecretEncrypted?: string | null;
+  totpLastUsedStep?: number;
+  totpRecoveryHashes?: string[];
 }
 
-export type PublicUser = Omit<UserRecord, "passwordHash">;
+export type PublicUser = Omit<UserRecord, "passwordHash" | "totpSecretEncrypted" | "totpPendingSecretEncrypted" | "totpRecoveryHashes" | "totpLastUsedStep"> & { totpEnabled: boolean };
 
 interface UsersDoc {
   users: UserRecord[];
@@ -32,7 +37,7 @@ export class UserError extends Error {
   }
 }
 
-export const toPublic = ({ passwordHash: _h, ...rest }: UserRecord): PublicUser => rest;
+export const toPublic = ({ passwordHash: _h, totpSecretEncrypted: _secret, totpPendingSecretEncrypted: _pending, totpRecoveryHashes: _recovery, totpLastUsedStep: _step, totpEnabled, ...rest }: UserRecord): PublicUser => ({ ...rest, totpEnabled: Boolean(totpEnabled) });
 
 const EMPTY: UsersDoc = { users: [] };
 const normEmail = (e: string) => e.trim().toLowerCase();
@@ -67,6 +72,9 @@ export async function createUser(input: { email: string; name: string; role: Rol
     disabled: false,
     createdAt: new Date().toISOString(),
     lastLoginAt: null,
+    totpEnabled: false,
+    totpSecretEncrypted: null,
+    totpPendingSecretEncrypted: null,
   };
   await store.update<UsersDoc>(
     "users",
@@ -79,6 +87,54 @@ export async function createUser(input: { email: string; name: string; role: Rol
     { user: actor }
   );
   return rec;
+}
+
+export async function updateTotpSettings(
+  id: string,
+  patch: { enabled: boolean; secretEncrypted: string | null; pendingSecretEncrypted: string | null; lastUsedStep?: number; recoveryHashes?: string[] },
+  actor: string
+) {
+  let result: UserRecord | undefined;
+  await store.update<UsersDoc>("users", EMPTY, (d) => {
+    const user = d.users.find((x) => x.id === id);
+    if (!user) throw new UserError("User not found.", 404);
+    user.totpEnabled = patch.enabled;
+    user.totpSecretEncrypted = patch.secretEncrypted;
+    user.totpPendingSecretEncrypted = patch.pendingSecretEncrypted;
+    if ("lastUsedStep" in patch) user.totpLastUsedStep = patch.lastUsedStep;
+    if ("recoveryHashes" in patch) user.totpRecoveryHashes = patch.recoveryHashes;
+    user.sessionVersion += 1;
+    result = user;
+    return d;
+  }, { user: actor });
+  return result as UserRecord;
+}
+
+export async function consumeRecoveryCode(id: string, hash: string): Promise<boolean> {
+  let consumed = false;
+  await store.update<UsersDoc>("users", EMPTY, (d) => {
+    const user = d.users.find((x) => x.id === id);
+    const index = user?.totpRecoveryHashes?.indexOf(hash) ?? -1;
+    if (user && index >= 0) {
+      user.totpRecoveryHashes!.splice(index, 1);
+      consumed = true;
+    }
+    return d;
+  });
+  return consumed;
+}
+
+export async function consumeTotpStep(id: string, step: number): Promise<boolean> {
+  let consumed = false;
+  await store.update<UsersDoc>("users", EMPTY, (d) => {
+    const user = d.users.find((x) => x.id === id);
+    if (user && (user.totpLastUsedStep === undefined || step > user.totpLastUsedStep)) {
+      user.totpLastUsedStep = step;
+      consumed = true;
+    }
+    return d;
+  });
+  return consumed;
 }
 
 export async function updateUser(

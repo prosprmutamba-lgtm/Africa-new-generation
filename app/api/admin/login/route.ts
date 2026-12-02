@@ -4,7 +4,7 @@ import { cookieOptions, issueSessionToken } from "@/lib/cms/auth";
 import { logAudit } from "@/lib/cms/audit";
 import { verifyAgainstDummy, verifyPassword } from "@/lib/cms/password";
 import { loginAllowed, recordLoginFailure, recordLoginSuccess } from "@/lib/cms/rate-limit";
-import { COOKIE_NAME, SESSION_TTL_SEC, isSecretConfigured } from "@/lib/cms/session-token";
+import { COOKIE_NAME, SESSION_TTL_SEC, isSecretConfigured, sessionSecret, signLoginChallenge } from "@/lib/cms/session-token";
 import { bootstrapAdminFromEnv, getUserByEmail, recordLogin, toPublic } from "@/lib/cms/users";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +32,15 @@ export const POST = route({ role: null }, async (req) => {
   if (!user || !valid) {
     recordLoginFailure(keys);
     throw new ApiError(401, "Incorrect email or password.");
+  }
+
+  if (user.totpEnabled) {
+    if (!user.totpSecretEncrypted) throw new ApiError(500, "Two-step sign-in is enabled but its authenticator is not configured. Contact an administrator.");
+    const challengeToken = await signLoginChallenge(
+      { uid: user.id, sv: user.sessionVersion, exp: Math.floor(Date.now() / 1000) + 5 * 60 },
+      sessionSecret()
+    );
+    return ok({ ok: true, requiresTwoFactor: true, challengeToken });
   }
 
   recordLoginSuccess(`email:${email}`);
