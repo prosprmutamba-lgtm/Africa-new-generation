@@ -41,8 +41,15 @@ function totpAt(secret: string, counter: number): string {
   const msg = Buffer.alloc(8);
   msg.writeBigUInt64BE(BigInt(counter));
   const hash = createHmac("sha1", decodeBase32(secret)).update(msg).digest();
-  const offset = hash[hash.length - 1] & 15;
-  const binary = ((hash[offset] & 127) << 24) | ((hash[offset + 1] & 255) << 16) | ((hash[offset + 2] & 255) << 8) | (hash[offset + 3] & 255);
+  const last = hash[hash.length - 1];
+  if (last === undefined) throw new Error("Could not generate an authenticator code.");
+  const offset = last & 15;
+  const b0 = hash[offset];
+  const b1 = hash[offset + 1];
+  const b2 = hash[offset + 2];
+  const b3 = hash[offset + 3];
+  if (b0 === undefined || b1 === undefined || b2 === undefined || b3 === undefined) throw new Error("Could not generate an authenticator code.");
+  const binary = ((b0 & 127) << 24) | ((b1 & 255) << 16) | ((b2 & 255) << 8) | (b3 & 255);
   return String(binary % 1_000_000).padStart(6, "0");
 }
 
